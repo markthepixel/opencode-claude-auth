@@ -63,13 +63,9 @@ function getActiveAccount(): ClaudeAccount | null {
 }
 
 function getAccountStateFile(): string {
-  return join(
-    homedir(),
-    ".local",
-    "share",
-    "opencode",
-    "claude-account-source.txt",
-  )
+  const dataHome =
+    process.env.XDG_DATA_HOME || join(homedir(), ".local", "share")
+  return join(dataHome, "opencode", "claude-account-source.txt")
 }
 
 export function loadPersistedAccountSource(): string | null {
@@ -96,7 +92,9 @@ export function saveAccountSource(source: string): void {
 }
 
 function getAuthJsonPaths(): string[] {
-  const xdgPath = join(homedir(), ".local", "share", "opencode", "auth.json")
+  const dataHome =
+    process.env.XDG_DATA_HOME || join(homedir(), ".local", "share")
+  const xdgPath = join(dataHome, "opencode", "auth.json")
   if (process.platform === "win32") {
     const appData =
       process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local")
