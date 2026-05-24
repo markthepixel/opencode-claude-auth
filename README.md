@@ -110,6 +110,8 @@ XDG_DATA_HOME=~/.local/personal CLAUDE_CONFIG_DIR=~/.claude/personal opencode
 
 Each instance writes its `claude-account-source.txt` and `auth.json` to its own data directory, avoiding conflicts. The plugin matches OpenCode's own XDG-based path resolution.
 
+If you want to keep one shared OpenCode data directory but pin Claude account selection somewhere else, set `OPENCODE_ACCOUNT_SOURCE_FILE` to an explicit file path.
+
 ## Troubleshooting
 
 | Problem                                             | Solution                                                                                                           |
@@ -202,6 +204,7 @@ All configurable parameters can be overridden via environment variables. If Anth
 | `ANTHROPIC_ENABLE_1M_CONTEXT`       | Enable 1M token context window for 4.6+ models (requires Max subscription)                                                                                                             | `false`                                                                                                 |
 | `CLAUDE_AUTH_DEBUG`                 | Enable diagnostic logging (`1` for default path, or a custom file path)                                                                                                                | disabled                                                                                                |
 | `OPENCODE_CLAUDE_AUTH_MAX_RETRY_MS` | Max ms the plugin waits when honouring a 429/529 `retry-after` header. Beyond this cap the response surfaces immediately so OpenCode doesn't appear to hang on hour-long quota resets. | `30000`                                                                                                 |
+| `OPENCODE_ACCOUNT_SOURCE_FILE`      | Explicit file path for persisted Claude account selection. Takes precedence over `XDG_DATA_HOME`                                                      | unset                                                                                                   |
 | `XDG_DATA_HOME`                     | Base directory for plugin data files (account source, auth.json, debug log). Matches OpenCode's own XDG resolution                                                                     | `~/.local/share`                                                                                        |
 | `CLAUDE_CONFIG_DIR`                 | Directory for Claude Code credentials file fallback. Matches Claude Code's own config directory resolution                                                                             | `~/.claude`                                                                                             |
 
@@ -221,7 +224,7 @@ export ANTHROPIC_ENABLE_1M_CONTEXT=true  # requires Claude Max
 - Injects Claude Code identity into system prompts via `experimental.chat.system.transform`
 - Sets required API headers (beta flags, billing, user-agent) with model-aware selection
 - On macOS, enumerates all `Claude Code-credentials*` Keychain entries and labels them by subscription tier
-- Provides an account switcher via `opencode auth login` when multiple accounts are found; persists selection to `~/.local/share/opencode/claude-account-source.txt`
+- Provides an account switcher via `opencode auth login` when multiple accounts are found; persists selection to `OPENCODE_ACCOUNT_SOURCE_FILE` when set, otherwise to the XDG based opencode data dir
 - Syncs credentials to `auth.json` on startup and every 5 minutes as a fallback (sync never triggers refresh; refresh is lazy, only on API requests)
 - On Windows, writes to both `%USERPROFILE%\.local\share\opencode\auth.json` and `%LOCALAPPDATA%\opencode\auth.json`
 - Retries API requests on 429 (rate limit) and 529 (overloaded) with exponential backoff, respecting `retry-after` headers

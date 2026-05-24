@@ -439,6 +439,58 @@ export function buildAccountLabels(creds) { return creds.map((_, i) => \`Account
 })
 
 describe("XDG_DATA_HOME support", () => {
+  it("saveAccountSource writes to OPENCODE_ACCOUNT_SOURCE_FILE when set", async () => {
+    const originalOverride = process.env.OPENCODE_ACCOUNT_SOURCE_FILE
+    const tempDir = await mkdtemp(
+      join(tmpdir(), "opencode-claude-auth-account-source-"),
+    )
+    const overridePath = join(tempDir, "account-source.txt")
+    process.env.OPENCODE_ACCOUNT_SOURCE_FILE = overridePath
+
+    try {
+      const mod = await import(
+        pathToFileURL(new URL("./credentials.ts", import.meta.url).pathname)
+          .href + `?account-source-save-${Date.now()}`
+      )
+      mod.saveAccountSource("Claude Code-credentials-abc123")
+
+      const content = readFileSync(overridePath, "utf-8").trim()
+      assert.equal(content, "Claude Code-credentials-abc123")
+    } finally {
+      if (typeof originalOverride === "string") {
+        process.env.OPENCODE_ACCOUNT_SOURCE_FILE = originalOverride
+      } else {
+        delete process.env.OPENCODE_ACCOUNT_SOURCE_FILE
+      }
+    }
+  })
+
+  it("loadPersistedAccountSource reads OPENCODE_ACCOUNT_SOURCE_FILE when set", async () => {
+    const originalOverride = process.env.OPENCODE_ACCOUNT_SOURCE_FILE
+    const tempDir = await mkdtemp(
+      join(tmpdir(), "opencode-claude-auth-account-source-"),
+    )
+    const overridePath = join(tempDir, "account-source.txt")
+    process.env.OPENCODE_ACCOUNT_SOURCE_FILE = overridePath
+
+    try {
+      writeFileSync(overridePath, "Claude Code-credentials-def456", "utf-8")
+
+      const mod = await import(
+        pathToFileURL(new URL("./credentials.ts", import.meta.url).pathname)
+          .href + `?account-source-load-${Date.now()}`
+      )
+      const result = mod.loadPersistedAccountSource()
+      assert.equal(result, "Claude Code-credentials-def456")
+    } finally {
+      if (typeof originalOverride === "string") {
+        process.env.OPENCODE_ACCOUNT_SOURCE_FILE = originalOverride
+      } else {
+        delete process.env.OPENCODE_ACCOUNT_SOURCE_FILE
+      }
+    }
+  })
+
   it("saveAccountSource writes to $XDG_DATA_HOME/opencode/ when set", async () => {
     const originalXdg = process.env.XDG_DATA_HOME
     const tempDir = await mkdtemp(join(tmpdir(), "opencode-claude-auth-xdg-"))

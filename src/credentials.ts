@@ -63,6 +63,9 @@ function getActiveAccount(): ClaudeAccount | null {
 }
 
 function getAccountStateFile(): string {
+  if (process.env.OPENCODE_ACCOUNT_SOURCE_FILE) {
+    return process.env.OPENCODE_ACCOUNT_SOURCE_FILE
+  }
   const dataHome =
     process.env.XDG_DATA_HOME || join(homedir(), ".local", "share")
   return join(dataHome, "opencode", "claude-account-source.txt")
